@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate School Game Hub</title>
+<style>
+body { margin:0; font-family: Arial; text-align:center; background:#87ceeb; color:#fff; }
+header { background:#1e3d59; padding:20px; font-size:2rem; font-weight:bold; }
+nav { margin:15px; }
+nav button { margin:5px; padding:10px 20px; border:none; border-radius:8px; background:#ffb347; color:#000; cursor:pointer; font-weight:bold; }
+nav button:hover { background:#ffd700; }
+section { display:none; margin:20px auto; max-width:600px; }
+canvas { border:3px solid #000; display:block; margin:auto; background:#f0f0f0; }
+button.game-btn { padding:10px 20px; margin:10px; cursor:pointer; border-radius:12px; font-size:1rem; }
+</style>
+</head>
+<body>
+
+<header>Ultimate School Game Hub 🎮</header>
+
+<nav>
+  <button onclick="showSection('single')">Single-Player Games</button>
+  <button onclick="showSection('two')">Two-Player Games</button>
+</nav>
+
+<!-- Single-Player Games -->
+<section id="single">
+<h2>Single-Player Games</h2>
+<button class="game-btn" onclick="showGame('sp1')">Click Speed</button>
+<button class="game-btn" onclick="showGame('sp2')">Catch the Ball</button>
+<button class="game-btn" onclick="showGame('sp3')">Falling Blocks Dodge</button>
+<button class="game-btn" onclick="showGame('sp4')">Coin Collector</button>
+<button class="game-btn" onclick="showGame('sp5')">Reaction Time</button>
+<button class="game-btn" onclick="showGame('sp6')">Maze Runner</button>
+
+<div id="sp1" style="display:none;">
+<h3>Click Speed Challenge</h3>
+<button id="clickBtnSP1">Click Me!</button>
+<div id="scoreSP1">Score: 0</div>
+</div>
+
+<div id="sp2" style="display:none;">
+<h3>Catch the Ball</h3>
+<canvas id="canvasSP2" width="400" height="500"></canvas>
+<div id="scoreSP2">Score: 0</div>
+</div>
+
+<div id="sp3" style="display:none;">
+<h3>Falling Blocks Dodge</h3>
+<canvas id="canvasSP3" width="400" height="500"></canvas>
+<div id="scoreSP3">Time Survived: 0s</div>
+</div>
+
+<div id="sp4" style="display:none;">
+<h3>Coin Collector</h3>
+<canvas id="canvasSP4" width="400" height="500"></canvas>
+<div id="scoreSP4">Score: 0</div>
+</div>
+
+<div id="sp5" style="display:none;">
+<h3>Reaction Time</h3>
+<button id="reactionBtn" style="padding:20px;font-size:1.2rem;">Wait...</button>
+<div id="scoreSP5">Best Time: --ms</div>
+</div>
+
+<div id="sp6" style="display:none;">
+<h3>Maze Runner</h3>
+<canvas id="canvasSP6" width="400" height="400"></canvas>
+<p>Use Arrow Keys to navigate!</p>
+<div id="scoreSP6">Finished: No</div>
+</div>
+</section>
+
+<!-- Two-Player Games -->
+<section id="two">
+<h2>Two-Player Games</h2>
+<button class="game-btn" onclick="showGame('tp1')">Two-Player Catch</button>
+<button class="game-btn" onclick="showGame('tp2')">Racing Squares</button>
+<button class="game-btn" onclick="showGame('tp3')">Dodge the Balls</button>
+<button class="game-btn" onclick="showGame('tp4')">Ball Bounce Battle</button>
+<button class="game-btn" onclick="showGame('tp5')">Tug of War</button>
+<button class="game-btn" onclick="showGame('tp6')">Sumo Push</button>
+
+<div id="tp1" style="display:none;">
+<h3>Two-Player Catch</h3>
+<canvas id="canvasTP1" width="500" height="500"></canvas>
+<div id="scoreTP1">Player 1: 0 | Player 2: 0</div>
+</div>
+
+<div id="tp2" style="display:none;">
+<h3>Racing Squares</h3>
+<canvas id="canvasTP2" width="500" height="500"></canvas>
+<div id="scoreTP2">Player 1: 0 | Player 2: 0</div>
+<p>Player 1: W/S | Player 2: Up/Down</p>
+</div>
+
+<div id="tp3" style="display:none;">
+<h3>Dodge the Balls</h3>
+<canvas id="canvasTP3" width="500" height="500"></canvas>
+<p>Player 1: A/D | Player 2: Arrow Left/Right</p>
+<div id="scoreTP3">Player 1: 0 | Player 2: 0</div>
+</div>
+
+<div id="tp4" style="display:none;">
+<h3>Ball Bounce Battle</h3>
+<canvas id="canvasTP4" width="500" height="500"></canvas>
+<div id="scoreTP4">Player 1: 0 | Player 2: 0</div>
+</div>
+
+<div id="tp5" style="display:none;">
+<h3>Tug of War</h3>
+<p>Rapidly press keys to pull the bar!</p>
+<div id="scoreTP5">Winner: --</div>
+</div>
+
+<div id="tp6" style="display:none;">
+<h3>Sumo Push</h3>
+<canvas id="canvasTP6" width="500" height="500"></canvas>
+<p>Push the other player off the arena!</p>
+<div id="scoreTP6">Winner: --</div>
+</div>
+</section>
+
+<script>
+// Navigation
+function showSection(sec){ document.querySelectorAll('section').forEach(s=>s.style.display='none'); document.getElementById(sec).style.display='block'; }
+function showGame(game){ document.querySelectorAll('#single > div, #two > div').forEach(d=>d.style.display='none'); document.getElementById(game).style.display='block'; }
+
+// =====================
+// SINGLE PLAYER LOGIC
+// =====================
+
+// SP1 Click Speed
+let scoreSP1=0;
+document.getElementById('clickBtnSP1').addEventListener('click', ()=>{
+  if(document.getElementById('sp1').style.display==='block'){ scoreSP1++; document.getElementById('scoreSP1').innerText='Score: '+scoreSP1; }
+});
+
+// SP2 Catch the Ball
+const cSP2=document.getElementById('canvasSP2'); const ctxSP2=cSP2.getContext('2d');
+let basketSP2={x:170,y:450,width:60,height:20}, ballSP2={x:Math.random()*380,y:0,radius:15,speed:2}, scoreCatch=0;
+document.addEventListener('keydown', e=>{ if(document.getElementById('sp2').style.display==='block'){ if(e.key==='ArrowLeft') basketSP2.x-=20; if(e.key==='ArrowRight') basketSP2.x+=20; if(basketSP2.x<0) basketSP2.x=0; if(basketSP2.x+basketSP2.width>cSP2.width) basketSP2.x=cSP2.width-basketSP2.width; }});
+function updateSP2(){ if(document.getElementById('sp2').style.display==='block'){ ctxSP2.clearRect(0,0,cSP2.width,cSP2.height); ctxSP2.fillStyle='blue'; ctxSP2.fillRect(basketSP2.x,basketSP2.y,basketSP2.width,basketSP2.height); ctxSP2.beginPath(); ctxSP2.arc(ballSP2.x,ballSP2.y,ballSP2.radius,0,Math.PI*2); ctxSP2.fillStyle='red'; ctxSP2.fill(); ctxSP2.closePath(); ballSP2.y+=ballSP2.speed; if(ballSP2.y+ballSP2.radius>basketSP2.y && ballSP2.x>basketSP2.x && ballSP2.x<basketSP2.x+basketSP2.width){ scoreCatch++; ballSP2.y=0; ballSP2.x=Math.random()*380; ballSP2.speed+=0.2;} if(ballSP2.y>cSP2.height){ alert('Game Over! Score: '+scoreCatch); scoreCatch=0; ballSP2={x:Math.random()*380,y:0,radius:15,speed:2}; } document.getElementById('scoreSP2').innerText='Score: '+scoreCatch; } requestAnimationFrame(updateSP2); }
+updateSP2();
+
+// SP3 Falling Blocks Dodge
+const cSP3=document.getElementById('canvasSP3'); const ctxSP3=cSP3.getContext('2d');
+let playerSP3={x:170,y:450,width:60,height:20}, blocksSP3=[], timeSP3=0;
+document.addEventListener('keydown', e=>{ if(document.getElementById('sp3').style.display==='block'){ if(e.key==='ArrowLeft') playerSP3.x-=20; if(e.key==='ArrowRight') playerSP3.x+=20; if(playerSP3.x<0) playerSP3.x=0; if(playerSP3.x+playerSP3.width>cSP3.width) playerSP3.x=cSP3.width-playerSP3.width; }});
+function updateSP3(){ if(document.getElementById('sp3').style.display==='block'){ ctxSP3.clearRect(0,0,cSP3.width,cSP3.height); ctxSP3.fillStyle='green'; ctxSP3.fillRect(playerSP3.x,playerSP3.y,playerSP3.width,playerSP3.height); if(Math.random()<0.02) blocksSP3.push({x:Math.random()*380,y:0,width:40,height:20}); blocksSP3.forEach(b=>{ ctxSP3.fillStyle='black'; ctxSP3.fillRect(b.x,b.y,b.width,b.height); b.y+=2; if(b.y+ b.height>playerSP3.y && b.x<playerSP3.x+playerSP3.width && b.x+b.width>playerSP3.x){ alert('Hit! Time survived: '+Math.floor(timeSP3)+'s'); timeSP3=0; blocksSP3=[]; } }); timeSP3+=0.016; document.getElementById('scoreSP3').innerText='Time Survived: '+Math.floor(timeSP3)+'s'; } requestAnimationFrame(updateSP3); }
+updateSP3();
+
+// SP4 Coin Collector
+const cSP4=document.getElementById('canvasSP4'); const ctxSP4=cSP4.getContext('2d');
+let playerSP4={x:170,y:450,width:60,height:20}, coinsSP4=[], scoreCoin=0;
+document.addEventListener('keydown', e=>{ if(document.getElementById('sp4').style.display==='block'){ if(e.key==='ArrowLeft') playerSP4.x-=20; if(e.key==='ArrowRight') playerSP4.x+=20; if(playerSP4.x<0) playerSP4.x=0; if(playerSP4.x+playerSP4.width>cSP4.width) playerSP4.x=cSP4.width-playerSP4.width; }});
+function updateSP4(){ if(document.getElementById('sp4').style.display==='block'){ ctxSP4.clearRect(0,0,cSP4.width,cSP4.height); ctxSP4.fillStyle='blue'; ctxSP4.fillRect(playerSP4.x,playerSP4.y,playerSP4.width,playerSP4.height); if(Math.random()<0.02) coinsSP4.push({x:Math.random()*380,y:0,radius:10}); coinsSP4.forEach((coin,i)=>{ ctxSP4.beginPath(); ctxSP4.arc(coin.x,coin.y,coin.radius,0,Math.PI*2); ctxSP4.fillStyle='yellow'; ctxSP4.fill(); ctxSP4.closePath(); coin.y+=2; if(coin.y+coin.radius>playerSP4.y && coin.x>playerSP4.x && coin.x<playerSP4.x+playerSP4.width){ scoreCoin++; coinsSP4.splice(i,1); } }); document.getElementById('scoreSP4').innerText='Score: '+scoreCoin; } requestAnimationFrame(updateSP4); }
+updateSP4();
+
+// SP5 Reaction Time
+let waiting=false, startTime=0;
+function startReaction(){ if(!waiting){ waiting=true; document.getElementById('reactionBtn').innerText='Wait for green...'; setTimeout(()=>{ document.getElementById('reactionBtn').style.background='green'; document.getElementById('reactionBtn').innerText='CLICK!'; startTime=Date.now(); }, Math.random()*3000+1000); } }
+document.getElementById('reactionBtn').addEventListener('click', ()=>{
+  if(document.getElementById('sp5').style.display==='block'){ 
+    if(document.getElementById('reactionBtn').innerText==='CLICK!'){ 
+      let time=Date.now()-startTime;
+      document.getElementById('scoreSP5').innerText='Best Time: '+time+'ms'; 
+      document.getElementById('reactionBtn').style.background=''; document.getElementById('reactionBtn').innerText='Start Again'; waiting=false;
+    } else { startReaction(); }
+  }
+});
+
+// SP6 Maze Runner
+const cSP6=document.getElementById('canvasSP6'); const ctxSP6=cSP6.getContext('2d');
+let mazePlayer={x:20,y:20,width:20,height:20};
+const mazeWalls=[{x:0,y:100,width:300,height:20},{x:100,y:200,width:300,height:20},{x:0,y:300,width:300,height:20}];
+document.addEventListener('keydown', e=>{ if(document.getElementById('sp6').style.display==='block'){ let oldX=mazePlayer.x, oldY=mazePlayer.y; if(e.key==='ArrowLeft') mazePlayer.x-=10; if(e.key==='ArrowRight') mazePlayer.x+=10; if(e.key==='ArrowUp') mazePlayer.y-=10; if(e.key==='ArrowDown') mazePlayer.y+=10; mazeWalls.forEach(w=>{ if(mazePlayer.x< w.x+w.width && mazePlayer.x+mazePlayer.width>w.x && mazePlayer.y< w.y+w.height && mazePlayer.y+mazePlayer.height>w.y){ mazePlayer.x=oldX; mazePlayer.y=oldY; } }); if(mazePlayer.x>350 && mazePlayer.y>350){ document.getElementById('scoreSP6').innerText='Finished: YES!'; } }});
+function updateSP6(){ if(document.getElementById('sp6').style.display==='block'){ ctxSP6.clearRect(0,0,cSP6.width,cSP6.height); ctxSP6.fillStyle='black'; mazeWalls.forEach(w=>{ ctxSP6.fillRect(w.x,w.y,w.width,w.height); }); ctxSP6.fillStyle='blue'; ctxSP6.fillRect(mazePlayer.x,mazePlayer.y,mazePlayer.width,mazePlayer.height); } requestAnimationFrame(updateSP6); }
+updateSP6();
+
+// =====================
+// TWO PLAYER LOGIC
+// =====================
+
+// TP1 Two-Player Catch
+const cTP1=document.getElementById('canvasTP1'); const ctxTP1=cTP1.getContext('2d');
+let playersTP1=[{x:100,y:450,width:60,height:20,score:0,left:'a',right:'d',color:'blue'},{x:340,y:450,width:60,height:20,score:0,left:'ArrowLeft',right:'ArrowRight',color:'red'}], fruitTP1={x:Math.random()*480,y:0,radius:15,speed:2};
+document.addEventListener('keydown', e=>{ playersTP1.forEach(p=>{ if(e.key===p.left)p.x-=20; if(e.key===p.right)p.x+=20; if(p.x<0)p.x=0; if(p.x+p.width>cTP1.width)p.x=cTP1.width-p.width; }); });
+function updateTP1(){ if(document.getElementById('tp1').style.display==='block'){ ctxTP1.clearRect(0,0,cTP1.width,cTP1.height); playersTP1.forEach(p=>{ ctxTP1.fillStyle=p.color; ctxTP1.fillRect(p.x,p.y,p.width,p.height); }); ctxTP1.beginPath(); ctxTP1.arc(fruitTP1.x,fruitTP1.y,fruitTP1.radius,0,Math.PI*2); ctxTP1.fillStyle='yellow'; ctxTP1.fill(); ctxTP1.closePath(); fruitTP1.y+=fruitTP1.speed; playersTP1.forEach(p=>{ if(fruitTP1.y+fruitTP1.radius>p.y && fruitTP1.x>p.x && fruitTP1.x<p.x+p.width){ p.score++; fruitTP1.y=0; fruitTP1.x=Math.random()*480; fruitTP1.speed+=0.1; } }); if(fruitTP1.y>cTP1.height){ let winner=playersTP1[0].score>playersTP1[1].score?"Player 1 Wins!":"Player 2 Wins!"; alert('Game Over! '+winner); playersTP1.forEach(p=>p.score=0); fruitTP1={x:Math.random()*480,y:0,radius:15,speed:2}; } document.getElementById('scoreTP1').innerText=`Player 1: ${playersTP1[0].score} | Player 2: ${playersTP1[1].score}`;} requestAnimationFrame(updateTP1); }
+updateTP1();
+
+// TP2 Racing Squares
+const cTP2=document.getElementById('canvasTP2'); const ctxTP2=cTP2.getContext('2d');
+let playersTP2=[{x:100,y:400,width:40,height:40,color
